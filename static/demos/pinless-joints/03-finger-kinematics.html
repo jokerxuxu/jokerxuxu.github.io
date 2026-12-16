@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动画 3 · 手指多关节运动学</title>
+<style>
+  :root {
+    --paper: #eef1f2; --panel: #fbfcfc; --ink: #16212b; --ink-soft: #5b6c7a; --rule: #d3d9dd;
+    --icr: #e0492b; --band: #0e7c86; --link: #d7e0e6; --base: #e4e8ea;
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px 64px; background: var(--paper); color: var(--ink);
+         font: 15px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 1060px; margin: 0 auto; }
+  header { max-width: 46em; margin-bottom: 22px; }
+  .kicker { margin: 0 0 6px; font-size: 13px; color: var(--ink-soft); letter-spacing: .04em; }
+  h1 { margin: 0 0 10px; font: 600 30px/1.25 var(--serif); }
+  .lede { margin: 0; color: var(--ink-soft); }
+  .layout { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr); gap: 30px; align-items: start; }
+  figure { margin: 0; }
+  svg { display: block; width: 100%; height: auto; background: var(--panel); border: 1px solid var(--rule); }
+  svg text { font-family: var(--sans); }
+  svg text.halo { paint-order: stroke; stroke: #fbfcfc; stroke-width: 4px; stroke-linejoin: round; }
+  figcaption { margin-top: 10px; font-size: 13px; color: var(--ink-soft); }
+  aside { position: sticky; top: 20px; }
+  .ctl label { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+  .ctl label output { font: 13px var(--mono); color: var(--ink); }
+  input[type=range] { width: 100%; margin: 0 0 12px; accent-color: var(--icr); }
+  .btns { display: flex; gap: 8px; margin: 2px 0 14px; }
+  button { font: 13px var(--sans); padding: 6px 14px; cursor: pointer; background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 2px; }
+  button:hover { background: var(--ink); color: var(--panel); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--icr); outline-offset: 2px; }
+  .checks { display: grid; gap: 6px; font-size: 13px; color: var(--ink-soft); margin: 0 0 16px; padding: 12px 0 0; border-top: 1px solid var(--rule); }
+  .checks span { color: var(--ink); }
+  .checks label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .checks input { accent-color: var(--icr); }
+  dl { margin: 0; border-top: 1px solid var(--ink); }
+  dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  dt { color: var(--ink-soft); }
+  dd { margin: 0; font: 13px var(--mono); text-align: right; }
+  dd em { font-style: normal; color: var(--icr); }
+  .formula { margin: 16px 0 0; padding: 12px 14px; border-left: 2px solid var(--ink); font: 13px/1.8 var(--mono); background: var(--panel); }
+  .formula b { font-weight: 600; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">动画 3 · 运动学</p>
+    <h1>三节手指：为什么运动学代码不能按铰链写</h1>
+    <p class="lede">把每个关节换成滚动接触，指尖轨迹就不再是铰链链的轨迹。虚线是同样关节角下的全铰链手指——两条轨迹从第一个关节开始就分叉。滚动接触关节的位姿变换把转角拆成前后各一半，中间夹一段与关节半径相关的平移。</p>
+  </header>
+
+  <div class="layout">
+    <figure>
+      <svg id="stage" viewBox="0 0 660 430" role="img" aria-label="三节手指在铰链关节与滚动接触关节下的指尖轨迹对比"></svg>
+      <figcaption>示意参数：指节长度 34 / 22 / 16 mm，滚动面半径 R = 8 mm。铰链链的关节间距取同样的 2R + 指节长度，保证两种链在伸直时长度一致，差别只来自关节运动学。</figcaption>
+    </figure>
+
+    <aside>
+      <div class="ctl">
+        <label for="t1">MCP 关节角 θ₁ <output id="t1-out">60°</output></label>
+        <input id="t1" type="range" min="0" max="90" step="0.5" value="60">
+        <label for="t2">PIP 关节角 θ₂ <output id="t2-out">70°</output></label>
+        <input id="t2" type="range" min="0" max="110" step="0.5" value="70">
+        <label for="t3">DIP 关节角 θ₃ <output id="t3-out">45°</output></label>
+        <input id="t3" type="range" min="0" max="70" step="0.5" value="45">
+        <div class="btns">
+          <button id="play" type="button">播放</button>
+          <button id="all" type="button">全部滚动接触</button>
+        </div>
+        <div class="checks">
+          <span>关节构型</span>
+          <label><input type="checkbox" id="j1" checked> MCP 用滚动接触</label>
+          <label><input type="checkbox" id="j2" checked> PIP 用滚动接触</label>
+          <label><input type="checkbox" id="j3" checked> DIP 用滚动接触</label>
+          <label><input type="checkbox" id="ghost" checked> 显示全铰链对比</label>
+        </div>
+      </div>
+
+      <dl>
+        <div><dt>指尖位置（当前）</dt><dd id="r-tip">—</dd></div>
+        <div><dt>指尖位置（全铰链）</dt><dd id="r-ghost">—</dd></div>
+        <div><dt>两者偏差</dt><dd><em id="r-err">—</em></dd></div>
+        <div><dt>连心线转角 φ₁ = θ₁/2</dt><dd id="r-phi">—</dd></div>
+      </dl>
+
+      <p class="formula">
+        滚动接触：<b>J = Rot(θ/2) · Trans(2R) · Rot(θ/2)</b><br>
+        销轴关节：<b>J = Rot(θ)</b>
+      </p>
+    </aside>
+  </div>
+</main>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("stage");
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function f(n) { return n.toFixed(2); }
+  function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+
+  var R = 8, Ls = [34, 22, 16], S = 2.45, OX = 105, OY = 340;
+  function P(x, y) { return [OX + S * x, OY - S * y]; }
+
+  var defs = el("defs", {}, svg);
+  var pat = el("pattern", { id: "grid", width: 24.5, height: 24.5, patternUnits: "userSpaceOnUse" }, defs);
+  el("path", { d: "M24.5 0H0V24.5", fill: "none", stroke: "#e2e7ea", "stroke-width": 1 }, pat);
+  el("rect", { x: 0, y: 0, width: 660, height: 430, fill: "url(#grid)" }, svg);
+
+  // 掌骨（固定）
+  var gBase = el("g", {}, svg);
+  var b0 = P(-24, 0), b1 = P(0, 0);
+  el("line", { x1: f(b0[0]), y1: f(b0[1]), x2: f(b1[0]), y2: f(b1[1]), stroke: "#16212b",
+               "stroke-width": f(14 * S + 2), "stroke-linecap": "round" }, gBase);
+  el("line", { x1: f(b0[0]), y1: f(b0[1]), x2: f(b1[0]), y2: f(b1[1]), stroke: "#e4e8ea",
+               "stroke-width": f(14 * S), "stroke-linecap": "round" }, gBase);
+  var h0 = P(-26, -10), h1 = P(-4, -10);
+  el("line", { x1: f(h0[0]), y1: f(h0[1]), x2: f(h1[0]), y2: f(h1[1]), stroke: "#16212b", "stroke-width": 1.3 }, gBase);
+  for (var hx = -24; hx <= -6; hx += 4) {
+    var ha = P(hx, -10), hb = P(hx - 3, -13.5);
+    el("line", { x1: f(ha[0]), y1: f(ha[1]), x2: f(hb[0]), y2: f(hb[1]), stroke: "#5b6c7a", "stroke-width": 1 }, gBase);
+  }
+  el("text", { x: 20, y: f(P(0, -16)[1]), "font-size": 12, fill: "#5b6c7a" }, gBase).textContent = "掌骨（固定）";
+
+  var gTrail = el("g", {}, svg);
+  var gGhost = el("g", {}, svg);
+  var gLink = el("g", {}, svg);
+  var gJoint = el("g", {}, svg);
+  var gAnno = el("g", {}, svg);
+
+  var trailCur = el("path", { fill: "none", stroke: "#16212b", "stroke-width": 1.6 }, gTrail);
+  var trailGhost = el("path", { fill: "none", stroke: "#5b6c7a", "stroke-width": 1.4, "stroke-dasharray": "5 4" }, gTrail);
+  var tipDot = el("circle", { r: 5, fill: "#16212b" }, gAnno);
+  var ghostTip = el("circle", { r: 5, fill: "none", stroke: "#5b6c7a", "stroke-width": 1.5, "stroke-dasharray": "3 3" }, gAnno);
+  var errLine = el("line", { stroke: "#e0492b", "stroke-width": 1.4 }, gAnno);
+  var lblTip = el("text", { "font-size": 12, fill: "#16212b", class: "halo" }, gAnno);
+  var lblGhost = el("text", { "font-size": 12, fill: "#5b6c7a", class: "halo" }, gAnno);
+  var lblJoint = [
+    el("text", { "font-size": 12, fill: "#0e7c86", class: "halo" }, gAnno),
+    el("text", { "font-size": 12, fill: "#0e7c86", class: "halo" }, gAnno),
+    el("text", { "font-size": 12, fill: "#0e7c86", class: "halo" }, gAnno)
+  ];
+  ["MCP", "PIP", "DIP"].forEach(function (n, i) { lblJoint[i].textContent = n; });
+
+  function chain(th, flags) {
+    var p = [0, 0], dirIn = 0, joints = [];
+    for (var i = 0; i < 3; i++) {
+      var rcj = flags[i], phi = rcj ? th[i] / 2 : 0;
+      var O1 = p;
+      var O2 = rcj ? [O1[0] + 2 * R * Math.cos(dirIn + phi), O1[1] + 2 * R * Math.sin(dirIn + phi)] : O1;
+      var dirOut = dirIn + th[i];
+      var len = rcj ? Ls[i] : Ls[i] + 2 * R;
+      p = [O2[0] + len * Math.cos(dirOut), O2[1] + len * Math.sin(dirOut)];
+      joints.push({ O1: O1, O2: O2, dirIn: dirIn, dirOut: dirOut, phi: phi, rcj: rcj, end: p });
+      dirIn = dirOut;
+    }
+    return { joints: joints, tip: p };
+  }
+
+  function capsule(a, b, halfW, fill, parent) {
+    var pa = P(a[0], a[1]), pb = P(b[0], b[1]);
+    el("line", { x1: f(pa[0]), y1: f(pa[1]), x2: f(pb[0]), y2: f(pb[1]), stroke: "#16212b",
+                 "stroke-width": f(2 * halfW * S + 2), "stroke-linecap": "round" }, parent);
+    el("line", { x1: f(pa[0]), y1: f(pa[1]), x2: f(pb[0]), y2: f(pb[1]), stroke: fill,
+                 "stroke-width": f(2 * halfW * S), "stroke-linecap": "round" }, parent);
+  }
+
+  function drawChain(c) {
+    clear(gLink); clear(gJoint);
+    c.joints.forEach(function (j) {
+      capsule(j.O2, j.end, 5.5, "#d7e0e6", gLink);
+    });
+    c.joints.forEach(function (j) {
+      var o1 = P(j.O1[0], j.O1[1]);
+      if (j.rcj) {
+        var o2 = P(j.O2[0], j.O2[1]);
+        el("line", { x1: f(o1[0]), y1: f(o1[1]), x2: f(o2[0]), y2: f(o2[1]),
+                     stroke: "#16212b", "stroke-width": 1, "stroke-dasharray": "4 3" }, gJoint);
+        el("circle", { cx: f(o1[0]), cy: f(o1[1]), r: f(R * S), fill: "#d7e0e6", stroke: "#16212b", "stroke-width": 1.5 }, gJoint);
+        el("circle", { cx: f(o2[0]), cy: f(o2[1]), r: f(R * S), fill: "#d7e0e6", stroke: "#16212b", "stroke-width": 1.5 }, gJoint);
+        var cp = P(j.O1[0] + R * Math.cos(j.dirIn + j.phi), j.O1[1] + R * Math.sin(j.dirIn + j.phi));
+        el("circle", { cx: f(cp[0]), cy: f(cp[1]), r: 4, fill: "#e0492b" }, gJoint);
+      } else {
+        el("circle", { cx: f(o1[0]), cy: f(o1[1]), r: f(3.2 * S), fill: "#fbfcfc", stroke: "#16212b", "stroke-width": 1.5 }, gJoint);
+        el("path", { d: "M" + f(o1[0] - 6) + " " + f(o1[1]) + "h12M" + f(o1[0]) + " " + f(o1[1] - 6) + "v12",
+                     stroke: "#16212b", "stroke-width": 1 }, gJoint);
+      }
+    });
+  }
+
+  function drawGhost(c) {
+    clear(gGhost);
+    var prev = [0, 0];
+    c.joints.forEach(function (j) {
+      var a = P(prev[0], prev[1]), b = P(j.end[0], j.end[1]);
+      el("line", { x1: f(a[0]), y1: f(a[1]), x2: f(b[0]), y2: f(b[1]), stroke: "#5b6c7a",
+                   "stroke-width": 1.3, "stroke-dasharray": "6 5" }, gGhost);
+      el("circle", { cx: f(a[0]), cy: f(a[1]), r: 4, fill: "none", stroke: "#5b6c7a", "stroke-width": 1.2 }, gGhost);
+      prev = j.end;
+    });
+  }
+
+  function tipPath(th, flags) {
+    var pts = [], n = 48;
+    for (var i = 0; i <= n; i++) {
+      var k = i / n;
+      var t = tipOf([th[0] * k, th[1] * k, th[2] * k], flags);
+      var q = P(t[0], t[1]);
+      pts.push((i ? "L" : "M") + f(q[0]) + " " + f(q[1]));
+    }
+    return pts.join("");
+  }
+  function tipOf(th, flags) { return chain(th, flags).tip; }
+
+  var ui = {
+    t1: document.getElementById("t1"), t2: document.getElementById("t2"), t3: document.getElementById("t3"),
+    o1: document.getElementById("t1-out"), o2: document.getElementById("t2-out"), o3: document.getElementById("t3-out"),
+    j1: document.getElementById("j1"), j2: document.getElementById("j2"), j3: document.getElementById("j3"),
+    ghost: document.getElementById("ghost"),
+    play: document.getElementById("play"), all: document.getElementById("all")
+  };
+  var playing = false, raf = null, t0 = 0, k = 1;
+
+  function render() {
+    var deg = [parseFloat(ui.t1.value), parseFloat(ui.t2.value), parseFloat(ui.t3.value)];
+    var th = deg.map(function (d) { return d * Math.PI / 180; });
+    var flags = [ui.j1.checked, ui.j2.checked, ui.j3.checked];
+    ui.o1.textContent = deg[0].toFixed(1) + "°";
+    ui.o2.textContent = deg[1].toFixed(1) + "°";
+    ui.o3.textContent = deg[2].toFixed(1) + "°";
+
+    var cur = chain(th, flags), gh = chain(th, [false, false, false]);
+    drawChain(cur);
+    drawGhost(gh);
+    gGhost.style.display = ui.ghost.checked ? "" : "none";
+
+    trailCur.setAttribute("d", tipPath(th, flags));
+    trailGhost.setAttribute("d", tipPath(th, [false, false, false]));
+    trailGhost.style.display = ui.ghost.checked ? "" : "none";
+
+    var tp = P(cur.tip[0], cur.tip[1]), gp = P(gh.tip[0], gh.tip[1]);
+    tipDot.setAttribute("cx", f(tp[0])); tipDot.setAttribute("cy", f(tp[1]));
+    ghostTip.setAttribute("cx", f(gp[0])); ghostTip.setAttribute("cy", f(gp[1]));
+    ghostTip.style.display = ui.ghost.checked ? "" : "none";
+    errLine.setAttribute("x1", f(tp[0])); errLine.setAttribute("y1", f(tp[1]));
+    errLine.setAttribute("x2", f(gp[0])); errLine.setAttribute("y2", f(gp[1]));
+    errLine.style.display = ui.ghost.checked ? "" : "none";
+    lblTip.setAttribute("x", f(tp[0] + 12)); lblTip.setAttribute("y", f(tp[1] + 4));
+    lblTip.textContent = "指尖";
+    lblGhost.setAttribute("x", f(gp[0])); lblGhost.setAttribute("y", f(gp[1] - 14));
+    lblGhost.setAttribute("text-anchor", "middle");
+    lblGhost.textContent = "全铰链";
+    lblGhost.style.display = ui.ghost.checked ? "" : "none";
+
+    cur.joints.forEach(function (j, i) {
+      var off = i === 0 ? 2.2 : 1.2;
+      var q = P(j.O1[0] - 15 * Math.cos(j.dirIn + j.phi + off), j.O1[1] - 15 * Math.sin(j.dirIn + j.phi + off));
+      lblJoint[i].setAttribute("x", f(q[0])); lblJoint[i].setAttribute("y", f(q[1]));
+      lblJoint[i].setAttribute("text-anchor", "middle");
+    });
+
+    var err = Math.hypot(cur.tip[0] - gh.tip[0], cur.tip[1] - gh.tip[1]);
+    document.getElementById("r-tip").textContent = "(" + cur.tip[0].toFixed(1) + ", " + cur.tip[1].toFixed(1) + ") mm";
+    document.getElementById("r-ghost").textContent = "(" + gh.tip[0].toFixed(1) + ", " + gh.tip[1].toFixed(1) + ") mm";
+    document.getElementById("r-err").textContent = err.toFixed(1) + " mm";
+    document.getElementById("r-phi").textContent = flags[0] ? (deg[0] / 2).toFixed(1) + "°" : "—（销轴）";
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (!t0) t0 = ts;
+    var ph = (ts - t0) / 3200;
+    k = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI);
+    ui.t1.value = 90 * k; ui.t2.value = 110 * k; ui.t3.value = 70 * k;
+    render();
+    raf = requestAnimationFrame(tick);
+  }
+  ui.play.addEventListener("click", function () {
+    playing = !playing;
+    ui.play.textContent = playing ? "暂停" : "播放";
+    if (playing) { t0 = 0; raf = requestAnimationFrame(tick); }
+    else if (raf) cancelAnimationFrame(raf);
+  });
+  ui.all.addEventListener("click", function () {
+    ui.j1.checked = ui.j2.checked = ui.j3.checked = true;
+    render();
+  });
+  [ui.t1, ui.t2, ui.t3, ui.j1, ui.j2, ui.j3, ui.ghost].forEach(function (e) {
+    e.addEventListener("input", function () {
+      if (playing && e.type === "range") { playing = false; ui.play.textContent = "播放"; if (raf) cancelAnimationFrame(raf); }
+      render();
+    });
+    e.addEventListener("change", render);
+  });
+
+  render();
+  if (!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    playing = true; ui.play.textContent = "暂停"; raf = requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>

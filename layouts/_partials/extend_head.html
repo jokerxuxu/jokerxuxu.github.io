@@ -20,3 +20,26 @@
   });"
 ></script>
 {{- end -}}
+{{- /*
+  Load Mermaid only when needed.
+  - per page: add `mermaid: true` to the front matter
+*/ -}}
+{{- if .Params.mermaid -}}
+<script defer src="{{ "mermaid/mermaid.min.js" | relURL }}"></script>
+<script>
+  window.addEventListener("load", function () {
+    if (!window.mermaid) return;
+    var root = document.documentElement;
+    var theme = root.getAttribute("data-theme");
+    var dark =
+      theme === "dark" ||
+      (theme === "auto" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "default"
+    });
+    window.mermaid.run({ querySelector: ".mermaid" });
+  });
+</script>
+{{- end -}}

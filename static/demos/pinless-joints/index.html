@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无销轴关节技术笔记 · 动画演示</title>
+<style>
+  :root {
+    --paper: #eef1f2; --panel: #fbfcfc; --ink: #16212b; --ink-soft: #5b6c7a; --rule: #d3d9dd;
+    --icr: #e0492b;
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 48px 20px 72px; background: var(--paper); color: var(--ink);
+         font: 15px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { margin: 0 0 10px; font: 600 30px/1.25 var(--serif); }
+  .lede { margin: 0 0 32px; color: var(--ink-soft); }
+  ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+  li { border-bottom: 1px solid var(--rule); }
+  li a { display: block; padding: 16px 0; color: inherit; text-decoration: none; }
+  li a:hover h2 { color: var(--icr); }
+  li a:focus-visible { outline: 2px solid var(--icr); outline-offset: 2px; }
+  h2 { margin: 0 0 4px; font: 600 18px/1.4 var(--serif); }
+  p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+  .file { margin-top: 6px; font: 12px var(--mono); color: var(--ink-soft); }
+  .note { margin-top: 32px; font-size: 13px; color: var(--ink-soft); }
+  .note code { font: 12px var(--mono); }
+</style>
+</head>
+<body>
+<main>
+  <h1>无销轴关节技术笔记 · 动画演示</h1>
+  <p class="lede">四个独立 HTML 文件，均为自包含（无外部依赖，可离线打开），对应笔记里的四处机构学论点。笔记正文见同目录的 Markdown。</p>
+
+  <ol>
+    <li><a href="01-pin-vs-rcj.html">
+      <h2>销轴关节与滚动接触关节</h2>
+      <p>同一转角下的瞬心位置、连心线转 θ/2 与指尖轨迹对比。对应笔记 4.1 节。</p>
+      <div class="file">01-pin-vs-rcj.html</div>
+    </a></li>
+    <li><a href="02-band-pretension.html">
+      <h2>束带与预紧</h2>
+      <p>带厚补偿引起的张力波动、预紧力决定的侧向刚度与蠕变松弛、三交叉束带防扭转。对应笔记 6.1 节。</p>
+      <div class="file">02-band-pretension.html</div>
+    </a></li>
+    <li><a href="03-finger-kinematics.html">
+      <h2>三节手指的运动学</h2>
+      <p>半角分解 Rot(θ/2)·Trans(2R)·Rot(θ/2) 与全铰链链的指尖轨迹对比。对应笔记 5.1 节。</p>
+      <div class="file">03-finger-kinematics.html</div>
+    </a></li>
+    <li><a href="04-human-icr.html">
+      <h2>人手关节的瞬心轨迹</h2>
+      <p>MCP 与 DIP 的瞬心沿关节面移动，以及为何 DIP 可以退回普通转动副。对应笔记 3 节与判据一。</p>
+      <div class="file">04-human-icr.html</div>
+    </a></li>
+  </ol>
+
+  <p class="note">放进博客时：把四个文件放到 <code>static/demos/</code> 下，笔记正文里已经留好 <code>&lt;iframe&gt;</code> 片段（搜索“动画”即可找到位置）。</p>
+</main>
+</body>
+</html>

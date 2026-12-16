@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动画 2 · 束带与预紧</title>
+<style>
+  :root {
+    --paper: #eef1f2;
+    --panel: #fbfcfc;
+    --ink: #16212b;
+    --ink-soft: #5b6c7a;
+    --rule: #d3d9dd;
+    --icr: #e0492b;
+    --band: #0e7c86;
+    --link: #d7e0e6;
+    --base: #e4e8ea;
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 64px;
+    background: var(--paper); color: var(--ink);
+    font: 15px/1.7 var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 1060px; margin: 0 auto; }
+  header { max-width: 46em; margin-bottom: 30px; }
+  .kicker { margin: 0 0 6px; font-size: 13px; color: var(--ink-soft); letter-spacing: .04em; }
+  h1 { margin: 0 0 10px; font: 600 30px/1.25 var(--serif); }
+  .lede { margin: 0; color: var(--ink-soft); }
+  section { padding-top: 26px; margin-top: 30px; border-top: 1px solid var(--rule); }
+  h2 { margin: 0 0 8px; font: 600 21px/1.35 var(--serif); }
+  .sec-lede { margin: 0 0 18px; max-width: 46em; color: var(--ink-soft); }
+  .layout { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr); gap: 30px; align-items: start; }
+  figure { margin: 0; }
+  svg { display: block; width: 100%; height: auto; background: var(--panel); border: 1px solid var(--rule); }
+  svg text { font-family: var(--sans); }
+  svg text.halo { paint-order: stroke; stroke: #fbfcfc; stroke-width: 4px; stroke-linejoin: round; }
+  figcaption { margin-top: 10px; font-size: 13px; color: var(--ink-soft); }
+  .ctl label { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+  .ctl label output { font: 13px var(--mono); color: var(--ink); }
+  input[type=range] { width: 100%; margin: 0 0 14px; accent-color: var(--icr); }
+  .btns { display: flex; gap: 8px; margin: 2px 0 16px; }
+  button { font: 13px var(--sans); padding: 6px 14px; cursor: pointer; background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 2px; }
+  button:hover { background: var(--ink); color: var(--panel); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--icr); outline-offset: 2px; }
+  .seg { display: flex; margin: 0 0 16px; border: 1px solid var(--ink); border-radius: 2px; overflow: hidden; }
+  .seg button { flex: 1; border: 0; border-radius: 0; padding: 6px 8px; }
+  .seg button + button { border-left: 1px solid var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+  dl { margin: 0; border-top: 1px solid var(--ink); }
+  dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  dt { color: var(--ink-soft); }
+  dd { margin: 0; font: 13px var(--mono); text-align: right; }
+  dd em { font-style: normal; color: var(--icr); }
+  .model { margin: 14px 0 0; font-size: 13px; color: var(--ink-soft); }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">动画 2 · 约束件</p>
+    <h1>束带：关节自身几乎没有刚度</h1>
+    <p class="lede">滚动接触关节的两个曲面只提供接触，不提供约束。约束完全来自束带的张力——这决定了它的刚度、它的精度，也决定了它的失效方式。下面三张图分别对应笔记 4.3 节的三条铁律。</p>
+  </header>
+
+  <!-- A 带厚补偿 -->
+  <section>
+    <h2>带厚补偿：束带要在半径 R 处滚动，而不是在 R + t/2 处</h2>
+    <p class="sec-lede">两个圆柱面在半径 R 处相互滚动，束带却包在 R + t/2 处。半径不一致意味着每转过一个角度，束带就要多走或少走一段，长度变化直接变成张力波动。把束带沉入深度不小于其厚度的槽里，两条滚动半径才对齐。</p>
+    <div class="layout">
+      <figure>
+        <svg id="figA" viewBox="0 0 660 340" role="img" aria-label="束带沉槽与未沉槽时的张力随转角变化"></svg>
+        <figcaption>束带厚度在图中放大 12 倍（实际约 0.2 mm）。左图：束带中性层与滚动面是否重合。右图：张力随转角的变化，参数为示意。</figcaption>
+      </figure>
+      <aside>
+        <div class="ctl">
+          <label for="a-theta">转角 θ <output id="a-theta-out">60°</output></label>
+          <input id="a-theta" type="range" min="0" max="120" step="0.5" value="60">
+          <div class="seg" role="group" aria-label="束带安装方式">
+            <button type="button" id="a-sunk" aria-pressed="true">沉槽 d ≥ t</button>
+            <button type="button" id="a-unsunk" aria-pressed="false">未沉槽 d = 0</button>
+          </div>
+          <div class="btns"><button id="a-play" type="button">播放</button></div>
+        </div>
+        <dl>
+          <div><dt>滚动弧长 s = Rθ/2</dt><dd id="a-s">—</dd></div>
+          <div><dt>束带长度变化 ΔL</dt><dd id="a-dl">—</dd></div>
+          <div><dt>张力 T</dt><dd id="a-t">—</dd></div>
+          <div><dt>相对预紧力的波动</dt><dd><em id="a-fluct">—</em></dd></div>
+        </dl>
+        <p class="model">模型：ΔL = t·θ/2，ΔT = EA·ΔL/L₀。示意参数 R = 12 mm、t = 0.2 mm、L₀ = 30 mm、EA = 200 N、预紧力 T₀ = 8 N。</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- B 预紧力与侧向刚度 -->
+  <section>
+    <h2>预紧力决定侧向刚度，而预紧力会随时间松弛</h2>
+    <p class="sec-lede">销轴靠轴与孔的配合抵抗侧向载荷，滚动接触关节靠束带张力。侧向刚度正比于预紧力；束带蠕变与磨损让预紧力单调下降，位置精度随之漂移。这是长期精度衰减的主要通道。</p>
+    <div class="layout">
+      <figure>
+        <svg id="figB" viewBox="0 0 660 320" role="img" aria-label="侧向载荷下手指的侧向位移随预紧力与循环次数变化"></svg>
+        <figcaption>俯视图（沿屈伸轴方向看）：横向为手指长度方向，纵向为侧向。变形放大 20 倍。右侧曲线为预紧力随循环次数的松弛，参数为示意。</figcaption>
+      </figure>
+      <aside>
+        <div class="ctl">
+          <label for="b-t0">初始预紧力 T₀ <output id="b-t0-out">8.0 N</output></label>
+          <input id="b-t0" type="range" min="2" max="15" step="0.5" value="8">
+          <label for="b-f">指尖侧向力 F <output id="b-f-out">5.0 N</output></label>
+          <input id="b-f" type="range" min="0" max="10" step="0.5" value="5">
+          <label for="b-n">循环次数 N <output id="b-n-out">0</output></label>
+          <input id="b-n" type="range" min="0" max="1000000" step="10000" value="0">
+        </div>
+        <dl>
+          <div><dt>当前预紧力 T</dt><dd id="b-t">—</dd></div>
+          <div><dt>侧向刚度 k = c·T</dt><dd id="b-k">—</dd></div>
+          <div><dt>指尖侧向位移 δ = F/k</dt><dd><em id="b-d">—</em></dd></div>
+          <div><dt>相对初始状态的漂移</dt><dd id="b-drift">—</dd></div>
+        </dl>
+        <p class="model">一阶示意模型：k = c·T，c = 5 N/mm 每 N；T(N) = T₀·[1 − 0.35·(1 − e<sup>−N/3×10⁵</sup>)]。非实测数据。</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- C 三交叉束带 -->
+  <section>
+    <h2>防扭转：两条并排束带会把关节拧歪</h2>
+    <p class="sec-lede">束带在不同的轴向位置施力。两条并排、同向绕的束带一旦张力不等，就产生绕手指长轴的力偶，把关节拧歪，接触从线接触退化为点接触。中间一条正向、两侧两条半宽反向绕的交叉布置可以抵消这个力偶。</p>
+    <div class="layout">
+      <figure>
+        <svg id="figC" viewBox="0 0 660 360" role="img" aria-label="并排束带与三交叉束带在扭矩作用下的扭转对比"></svg>
+        <figcaption>俯视图：上半为近节（固定），下半为远节，横向为关节轴向。束带跨过关节面，箭头为绕向。扭转角在图中放大 2 倍。</figcaption>
+      </figure>
+      <aside>
+        <div class="ctl">
+          <div class="seg" role="group" aria-label="束带布置">
+            <button type="button" id="c-par" aria-pressed="true">两条并排（同向）</button>
+            <button type="button" id="c-cross" aria-pressed="false">三交叉</button>
+          </div>
+          <label for="c-m">扭矩 M <output id="c-m-out">0.30 N·m</output></label>
+          <input id="c-m" type="range" min="0" max="0.6" step="0.01" value="0.3">
+        </div>
+        <dl>
+          <div><dt>扭转角 γ = M/K</dt><dd><em id="c-g">—</em></dd></div>
+          <div><dt>左侧束带张力</dt><dd id="c-tl">—</dd></div>
+          <div><dt>右侧束带张力</dt><dd id="c-tr">—</dd></div>
+          <div><dt>中间束带张力</dt><dd id="c-tc">—</dd></div>
+        </dl>
+        <p class="model" id="c-hint"></p>
+        <p class="model">示意模型：并排布置 K = 2 N·m/rad，交叉布置 K = 20 N·m/rad；束带刚度 EA/L₀ = 6.7 N/mm，轴向位置 ±7 mm，预紧力 8 N。张力降到 0 即视为松弛。</p>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script>
+var NS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent) {
+  var e = document.createElementNS(NS, name);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function f(n) { return n.toFixed(2); }
+function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+
+/* ---------- A：带厚补偿 ---------- */
+(function () {
+  var svg = document.getElementById("figA");
+  var R = 12, TV = 2.4, S = 4, OX = 165, OY = 195;
+  function P(x, y) { return [OX + S * x, OY - S * y]; }
+  function arc(cx, cy, r, a0, a1) {
+    var pts = [], n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.06));
+    for (var i = 0; i <= n; i++) {
+      var a = a0 + (a1 - a0) * i / n;
+      pts.push(P(cx + r * Math.cos(a), cy + r * Math.sin(a)));
+    }
+    return pts;
+  }
+  function d(pts, close) {
+    return pts.map(function (q, i) { return (i ? "L" : "M") + f(q[0]) + " " + f(q[1]); }).join("") + (close ? "Z" : "");
+  }
+  var defs = el("defs", {}, svg);
+  var pat = el("pattern", { id: "gridA", width: 40, height: 40, patternUnits: "userSpaceOnUse" }, defs);
+  el("path", { d: "M40 0H0V40", fill: "none", stroke: "#e2e7ea", "stroke-width": 1 }, pat);
+  el("rect", { x: 0, y: 0, width: 660, height: 340, fill: "url(#gridA)" }, svg);
+
+  var gJoint = el("g", {}, svg);
+  var c1 = el("circle", { r: f(R * S), fill: "#d7e0e6", stroke: "#16212b", "stroke-width": 1.6 }, gJoint);
+  var c2 = el("circle", { r: f(R * S), fill: "#d7e0e6", stroke: "#16212b", "stroke-width": 1.6 }, gJoint);
+  var neutral = el("path", { fill: "none", stroke: "#5b6c7a", "stroke-width": 1, "stroke-dasharray": "3 3" }, gJoint);
+  var belt = el("path", { fill: "none", stroke: "#0e7c86", "stroke-width": f(TV * S), "stroke-linejoin": "round" }, gJoint);
+  var contact = el("circle", { r: 5, fill: "#e0492b" }, gJoint);
+  var lbl = el("text", { "font-size": 12, fill: "#5b6c7a", class: "halo" }, gJoint);
+  var lbl2 = el("text", { "font-size": 12, fill: "#0e7c86", class: "halo" }, gJoint);
+  el("text", { x: 18, y: 28, "font-size": 13, fill: "#5b6c7a" }, svg).textContent = "关节剖面（束带厚度放大 12 倍）";
+
+  // 右侧曲线
+  var PX = 400, PY = 52, PW = 220, PH = 210, TMAX = 120;
+  function X(deg) { return PX + PW * deg / TMAX; }
+  function Yv(T) { return PY + PH - PH * (T - 6) / (11 - 6); }
+  var gPlot = el("g", {}, svg);
+  el("rect", { x: PX, y: PY, width: PW, height: PH, fill: "none", stroke: "#d3d9dd" }, gPlot);
+  el("line", { x1: PX, y1: PY + PH, x2: PX + PW, y2: PY + PH, stroke: "#16212b", "stroke-width": 1.2 }, gPlot);
+  el("line", { x1: PX, y1: PY, x2: PX, y2: PY + PH, stroke: "#16212b", "stroke-width": 1.2 }, gPlot);
+  [0, 30, 60, 90, 120].forEach(function (v) {
+    el("line", { x1: f(X(v)), y1: PY + PH, x2: f(X(v)), y2: PY + PH + 5, stroke: "#16212b" }, gPlot);
+    el("text", { x: f(X(v)), y: PY + PH + 19, "font-size": 11, fill: "#5b6c7a", "text-anchor": "middle" }, gPlot).textContent = v;
+  });
+  [6, 8, 10].forEach(function (v) {
+    el("line", { x1: PX - 5, y1: f(Yv(v)), x2: PX, y2: f(Yv(v)), stroke: "#16212b" }, gPlot);
+    el("text", { x: PX - 9, y: f(Yv(v) + 4), "font-size": 11, fill: "#5b6c7a", "text-anchor": "end" }, gPlot).textContent = v;
+  });
+  el("text", { x: PX + PW / 2, y: PY + PH + 38, "font-size": 12, fill: "#5b6c7a", "text-anchor": "middle" }, gPlot).textContent = "转角 θ (°)";
+  el("text", { x: PX - 34, y: PY - 10, "font-size": 12, fill: "#5b6c7a" }, gPlot).textContent = "张力 T (N)";
+
+  var T0 = 8, EA = 200, L0 = 30, tReal = 0.2;
+  function tension(deg, sunk) {
+    var th = deg * Math.PI / 180;
+    var dl = sunk ? 0 : tReal * th / 2;
+    return { dl: dl, T: T0 + EA * dl / L0 };
+  }
+  function curve(sunk, color, dash) {
+    var pts = [];
+    for (var v = 0; v <= TMAX; v += 4) pts.push([X(v), Yv(tension(v, sunk).T)]);
+    el("path", { d: d(pts), fill: "none", stroke: color, "stroke-width": 2, "stroke-dasharray": dash || "" }, gPlot);
+  }
+  curve(true, "#0e7c86");
+  curve(false, "#e0492b", "5 4");
+  el("text", { x: PX + 8, y: f(Yv(8) + 18), "font-size": 12, fill: "#0e7c86" }, gPlot).textContent = "沉槽：T 恒定";
+  el("text", { x: f(X(60)), y: f(Yv(tension(120, false).T) - 10), "font-size": 12, fill: "#e0492b" }, gPlot).textContent = "未沉槽：T 随 θ 上升";
+  var curLine = el("line", { stroke: "#16212b", "stroke-width": 1, "stroke-dasharray": "2 3" }, gPlot);
+  var dotSunk = el("circle", { r: 4.5, fill: "#0e7c86" }, gPlot);
+  var dotUnsunk = el("circle", { r: 4.5, fill: "#e0492b" }, gPlot);
+
+  var ui = {
+    theta: document.getElementById("a-theta"),
+    out: document.getElementById("a-theta-out"),
+    sunk: document.getElementById("a-sunk"),
+    unsunk: document.getElementById("a-unsunk"),
+    play: document.getElementById("a-play")
+  };
+  var sunk = true, playing = false, raf = null, t0 = 0;
+
+  function render(deg) {
+    var th = deg * Math.PI / 180, phi = th / 2;
+    var o2 = [2 * R * Math.cos(phi), 2 * R * Math.sin(phi)];
+    var p1 = P(0, 0), p2 = P(o2[0], o2[1]);
+    c1.setAttribute("cx", f(p1[0])); c1.setAttribute("cy", f(p1[1]));
+    c2.setAttribute("cx", f(p2[0])); c2.setAttribute("cy", f(p2[1]));
+
+    var rho = sunk ? R : R + TV / 2;
+    var beltPts = arc(0, 0, rho, phi + Math.PI / 2, phi + 3 * Math.PI / 2)
+      .concat(arc(o2[0], o2[1], rho, phi - Math.PI / 2, phi + Math.PI / 2));
+    belt.setAttribute("d", d(beltPts, true));
+    neutral.setAttribute("d", sunk ? "" : d(arc(0, 0, R + TV / 2, phi + Math.PI / 2, phi + 3 * Math.PI / 2)
+      .concat(arc(o2[0], o2[1], R + TV / 2, phi - Math.PI / 2, phi + Math.PI / 2)), true));
+
+    var cp = P(R * Math.cos(phi), R * Math.sin(phi));
+    contact.setAttribute("cx", f(cp[0])); contact.setAttribute("cy", f(cp[1]));
+    lbl.setAttribute("x", 40); lbl.setAttribute("y", 306);
+    lbl.textContent = sunk ? "束带中性层在 R：与滚动面重合" : "束带中性层在 R + t/2：与滚动面错开";
+    var lp2 = P(o2[0] + (R + 4) * Math.cos(phi + 0.9), o2[1] + (R + 4) * Math.sin(phi + 0.9));
+    lbl2.setAttribute("x", f(lp2[0])); lbl2.setAttribute("y", f(lp2[1]));
+    lbl2.textContent = "束带";
+
+    var a = tension(deg, sunk);
+    document.getElementById("a-s").textContent = (R * th / 2).toFixed(2) + " mm";
+    document.getElementById("a-dl").textContent = (a.dl >= 0 ? "+" : "") + a.dl.toFixed(3) + " mm";
+    document.getElementById("a-t").textContent = a.T.toFixed(2) + " N";
+    document.getElementById("a-fluct").textContent = ((a.T - T0) / T0 * 100).toFixed(1) + " %";
+    ui.out.textContent = deg.toFixed(1) + "°";
+
+    curLine.setAttribute("x1", f(X(deg))); curLine.setAttribute("x2", f(X(deg)));
+    curLine.setAttribute("y1", PY); curLine.setAttribute("y2", PY + PH);
+    dotSunk.setAttribute("cx", f(X(deg))); dotSunk.setAttribute("cy", f(Yv(tension(deg, true).T)));
+    dotUnsunk.setAttribute("cx", f(X(deg))); dotUnsunk.setAttribute("cy", f(Yv(tension(deg, false).T)));
+  }
+
+  function setMode(s) {
+    sunk = s;
+    ui.sunk.setAttribute("aria-pressed", s);
+    ui.unsunk.setAttribute("aria-pressed", !s);
+    render(parseFloat(ui.theta.value));
+  }
+  function tick(ts) {
+    if (!playing) return;
+    if (!t0) t0 = ts;
+    var k = 0.5 - 0.5 * Math.cos((ts - t0) / 2600 * 2 * Math.PI);
+    var deg = TMAX * k;
+    ui.theta.value = deg;
+    render(deg);
+    raf = requestAnimationFrame(tick);
+  }
+  ui.play.addEventListener("click", function () {
+    playing = !playing;
+    ui.play.textContent = playing ? "暂停" : "播放";
+    if (playing) { t0 = 0; raf = requestAnimationFrame(tick); } else if (raf) cancelAnimationFrame(raf);
+  });
+  ui.theta.addEventListener("input", function () {
+    if (playing) { playing = false; ui.play.textContent = "播放"; if (raf) cancelAnimationFrame(raf); }
+    render(parseFloat(ui.theta.value));
+  });
+  ui.sunk.addEventListener("click", function () { setMode(true); });
+  ui.unsunk.addEventListener("click", function () { setMode(false); });
+
+  render(parseFloat(ui.theta.value));
+})();
+
+/* ---------- B：预紧力与侧向刚度 ---------- */
+(function () {
+  var svg = document.getElementById("figB");
+  var S = 4.2, OX = 135, OY = 150, L = 45, HALF = 6, C = 5, MAG = 20, NMAX = 1e6;
+  function P(x, z) { return [OX + S * x, OY + S * z]; }
+
+  var defs = el("defs", {}, svg);
+  var pat = el("pattern", { id: "gridB", width: 46, height: 46, patternUnits: "userSpaceOnUse" }, defs);
+  el("path", { d: "M46 0H0V46", fill: "none", stroke: "#e2e7ea", "stroke-width": 1 }, pat);
+  el("rect", { x: 0, y: 0, width: 660, height: 320, fill: "url(#gridB)" }, svg);
+
+  el("text", { x: 18, y: 28, "font-size": 13, fill: "#5b6c7a" }, svg).textContent = "俯视图 · 变形放大 20 倍";
+
+  // 近节（固定）
+  var g = el("g", {}, svg);
+  var b0 = P(-20, -HALF), b1 = P(-4, HALF);
+  el("rect", { x: f(b0[0]), y: f(b0[1]), width: f(b1[0] - b0[0]), height: f(b1[1] - b0[1]),
+               fill: "#e4e8ea", stroke: "#16212b", "stroke-width": 1.5 }, g);
+  var h0 = P(-22, HALF + 3), h1 = P(-2, HALF + 3);
+  el("line", { x1: f(h0[0]), y1: f(h0[1]), x2: f(h1[0]), y2: f(h1[1]), stroke: "#16212b", "stroke-width": 1.3 }, g);
+  for (var hx = -20; hx <= -4; hx += 4) {
+    var a = P(hx, HALF + 3), b = P(hx - 3, HALF + 6.5);
+    el("line", { x1: f(a[0]), y1: f(a[1]), x2: f(b[0]), y2: f(b[1]), stroke: "#5b6c7a", "stroke-width": 1 }, g);
+  }
+  el("text", { x: 18, y: f(P(-26, -HALF - 3)[1]), "font-size": 12, fill: "#5b6c7a" }, g).textContent = "近节（固定）";
+
+  // 关节处束带
+  var j0 = P(-4, -HALF - 1.5), j1 = P(3, HALF + 1.5);
+  el("rect", { x: f(j0[0]), y: f(j0[1]), width: f(j1[0] - j0[0]), height: f(j1[1] - j0[1]),
+               fill: "#0e7c86", opacity: 0.85 }, g);
+  var jt = P(-1, -HALF - 4);
+  el("text", { x: f(jt[0]), y: f(jt[1]), "font-size": 12, fill: "#0e7c86", class: "halo" }, g).textContent = "束带";
+
+  // 手指（远节）
+  var finger = el("g", {}, g);
+  var f0 = P(0, -HALF), f1 = P(L, HALF);
+  el("rect", { x: f(f0[0]), y: f(f0[1]), width: f(f1[0] - f0[0]), height: f(f1[1] - f0[1]),
+               fill: "#d7e0e6", stroke: "#16212b", "stroke-width": 1.5 }, finger);
+  var tipc = P(L, 0);
+  el("circle", { cx: f(tipc[0]), cy: f(tipc[1]), r: 4, fill: "#16212b" }, finger);
+
+  var ghost = el("line", { stroke: "#5b6c7a", "stroke-width": 1, "stroke-dasharray": "4 4" }, g);
+  var dim = el("g", {}, g);
+  var arrow = el("g", {}, g);
+  var dLabel = el("text", { "font-size": 12, fill: "#e0492b", class: "halo" }, g);
+
+  // 右侧曲线：预紧力松弛
+  var PX = 450, PY = 48, PW = 170, PH = 190;
+  function Xv(N) { return PX + PW * N / NMAX; }
+  function Yv(T) { return PY + PH - PH * T / 16; }
+  var gp = el("g", {}, svg);
+  el("rect", { x: PX, y: PY, width: PW, height: PH, fill: "none", stroke: "#d3d9dd" }, gp);
+  el("line", { x1: PX, y1: PY + PH, x2: PX + PW, y2: PY + PH, stroke: "#16212b", "stroke-width": 1.2 }, gp);
+  el("line", { x1: PX, y1: PY, x2: PX, y2: PY + PH, stroke: "#16212b", "stroke-width": 1.2 }, gp);
+  [0, 0.5, 1].forEach(function (v) {
+    el("line", { x1: f(Xv(v * NMAX)), y1: PY + PH, x2: f(Xv(v * NMAX)), y2: PY + PH + 5, stroke: "#16212b" }, gp);
+    el("text", { x: f(Xv(v * NMAX)), y: PY + PH + 19, "font-size": 11, fill: "#5b6c7a", "text-anchor": "middle" }, gp).textContent = v === 0 ? "0" : (v * 100) + " 万";
+  });
+  [0, 4, 8, 12, 16].forEach(function (v) {
+    el("line", { x1: PX - 5, y1: f(Yv(v)), x2: PX, y2: f(Yv(v)), stroke: "#16212b" }, gp);
+    el("text", { x: PX - 9, y: f(Yv(v) + 4), "font-size": 11, fill: "#5b6c7a", "text-anchor": "end" }, gp).textContent = v;
+  });
+  el("text", { x: PX + PW / 2, y: PY + PH + 38, "font-size": 12, fill: "#5b6c7a", "text-anchor": "middle" }, gp).textContent = "循环次数 N";
+  el("text", { x: PX - 30, y: PY - 10, "font-size": 12, fill: "#5b6c7a" }, gp).textContent = "预紧力 T (N)";
+  var curvePath = el("path", { fill: "none", stroke: "#0e7c86", "stroke-width": 2 }, gp);
+  var marker = el("circle", { r: 4.5, fill: "#e0492b" }, gp);
+  var curLine = el("line", { stroke: "#16212b", "stroke-width": 1, "stroke-dasharray": "2 3" }, gp);
+
+  function relax(T0, N) { return T0 * (1 - 0.35 * (1 - Math.exp(-N / 3e5))); }
+
+  var ui = {
+    t0: document.getElementById("b-t0"), t0o: document.getElementById("b-t0-out"),
+    F: document.getElementById("b-f"), Fo: document.getElementById("b-f-out"),
+    N: document.getElementById("b-n"), No: document.getElementById("b-n-out")
+  };
+
+  function render() {
+    var T0 = parseFloat(ui.t0.value), F = parseFloat(ui.F.value), N = parseFloat(ui.N.value);
+    var T = relax(T0, N), k = C * T, delta = F / k;
+    ui.t0o.textContent = T0.toFixed(1) + " N";
+    ui.Fo.textContent = F.toFixed(1) + " N";
+    ui.No.textContent = N === 0 ? "0" : (N / 10000).toFixed(0) + " 万次";
+
+    var gv = Math.atan(delta * MAG / L);
+    finger.setAttribute("transform", "rotate(" + f(gv * 180 / Math.PI) + " " + f(OX) + " " + f(OY) + ")");
+    var tip = [OX + S * L * Math.cos(gv), OY + S * L * Math.sin(gv)];
+    ghost.setAttribute("x1", f(OX + S * L)); ghost.setAttribute("y1", f(OY));
+    ghost.setAttribute("x2", f(OX + S * L + 40)); ghost.setAttribute("y2", f(OY));
+
+    clear(dim);
+    var dx = OX + S * L + 26;
+    el("line", { x1: f(dx), y1: f(OY), x2: f(dx), y2: f(tip[1]), stroke: "#e0492b", "stroke-width": 1.4 }, dim);
+    el("line", { x1: f(dx - 5), y1: f(OY), x2: f(dx + 5), y2: f(OY), stroke: "#e0492b", "stroke-width": 1.4 }, dim);
+    el("line", { x1: f(dx - 5), y1: f(tip[1]), x2: f(dx + 5), y2: f(tip[1]), stroke: "#e0492b", "stroke-width": 1.4 }, dim);
+    dLabel.setAttribute("x", f(dx + 10)); dLabel.setAttribute("y", f((OY + tip[1]) / 2 + 4));
+    dLabel.textContent = "δ = " + delta.toFixed(3) + " mm";
+
+    clear(arrow);
+    if (F > 0.01) {
+      var ax = tip[0], ay = tip[1] + 8, len = 14 + F * 5;
+      el("line", { x1: f(ax), y1: f(ay), x2: f(ax), y2: f(ay + len), stroke: "#16212b", "stroke-width": 1.8 }, arrow);
+      el("path", { d: "M" + f(ax - 5) + " " + f(ay + len - 6) + "L" + f(ax) + " " + f(ay + len + 4) + "L" + f(ax + 5) + " " + f(ay + len - 6),
+                   fill: "none", stroke: "#16212b", "stroke-width": 1.8 }, arrow);
+      el("text", { x: f(ax + 10), y: f(ay + len), "font-size": 12, fill: "#16212b" }, arrow).textContent = "F = " + F.toFixed(1) + " N";
+    }
+
+    var pts = [];
+    for (var n = 0; n <= NMAX; n += NMAX / 60) pts.push([Xv(n), Yv(relax(T0, n))]);
+    curvePath.setAttribute("d", pts.map(function (q, i) { return (i ? "L" : "M") + f(q[0]) + " " + f(q[1]); }).join(""));
+    marker.setAttribute("cx", f(Xv(N))); marker.setAttribute("cy", f(Yv(T)));
+    curLine.setAttribute("x1", f(Xv(N))); curLine.setAttribute("x2", f(Xv(N)));
+    curLine.setAttribute("y1", PY); curLine.setAttribute("y2", PY + PH);
+
+    document.getElementById("b-t").textContent = T.toFixed(2) + " N";
+    document.getElementById("b-k").textContent = k.toFixed(1) + " N/mm";
+    document.getElementById("b-d").textContent = delta.toFixed(3) + " mm";
+    var d0 = F / (C * T0);
+    document.getElementById("b-drift").textContent = d0 > 0 ? "+" + ((delta / d0 - 1) * 100).toFixed(0) + " %" : "—";
+  }
+  ui.t0.addEventListener("input", render);
+  ui.F.addEventListener("input", render);
+  ui.N.addEventListener("input", render);
+  render();
+})();
+
+/* ---------- C：三交叉束带 ---------- */
+(function () {
+  var svg = document.getElementById("figC");
+  var S = 6, CX = 300, CY = 170, W = 22, LEN = 18, MAG = 2;
+  var T0 = 8, KPAR = 2.0, KCROSS = 20.0, EAR = 6.7, ZB = 7;
+
+  var defs = el("defs", {}, svg);
+  var pat = el("pattern", { id: "gridC", width: 36, height: 36, patternUnits: "userSpaceOnUse" }, defs);
+  el("path", { d: "M36 0H0V36", fill: "none", stroke: "#e2e7ea", "stroke-width": 1 }, pat);
+  el("rect", { x: 0, y: 0, width: 660, height: 360, fill: "url(#gridC)" }, svg);
+  el("text", { x: 18, y: 28, "font-size": 13, fill: "#5b6c7a" }, svg).textContent = "俯视图 · 扭转角放大 2 倍";
+
+  // 近节（上半，固定）
+  var g = el("g", {}, svg);
+  el("rect", { x: f(CX - W * S), y: f(CY - LEN * S), width: f(2 * W * S), height: f(LEN * S),
+               fill: "#e4e8ea", stroke: "#16212b", "stroke-width": 1.5 }, g);
+  el("text", { x: f(CX - W * S + 10), y: f(CY - LEN * S + 20), "font-size": 12, fill: "#5b6c7a" }, g).textContent = "近节（固定）";
+
+  var distal = el("g", {}, g);
+  el("rect", { x: f(-W * S), y: 0, width: f(2 * W * S), height: f(LEN * S),
+               fill: "#d7e0e6", stroke: "#16212b", "stroke-width": 1.5 }, distal);
+  var dText = el("text", { x: f(-W * S), y: f(LEN * S + 18), "font-size": 12, fill: "#5b6c7a" }, distal);
+  dText.textContent = "远节";
+
+  var bands = el("g", {}, g);
+  var jointLine = el("line", { x1: f(CX - W * S - 30), y1: f(CY), x2: f(CX + W * S + 30), y2: f(CY),
+                               stroke: "#16212b", "stroke-width": 1, "stroke-dasharray": "6 4" }, g);
+  el("text", { x: f(CX + W * S + 36), y: f(CY + 4), "font-size": 12, fill: "#5b6c7a" }, g).textContent = "关节面";
+
+  var ui = {
+    par: document.getElementById("c-par"), cross: document.getElementById("c-cross"),
+    M: document.getElementById("c-m"), Mo: document.getElementById("c-m-out")
+  };
+  var crossed = false;
+
+  function band(z, w, dir, T) {
+    // 束带：跨过关节面的竖条，上半固定，下半随远节转动
+    var x0 = z - w / 2, x1 = z + w / 2, top = -LEN + 4, bot = LEN - 4;
+    var col = T <= 0.05 ? "#b9c2c9" : "#0e7c86";
+    var gTop = el("g", {}, bands);
+    el("rect", { x: f(CX + x0 * S), y: f(CY + top * S), width: f(w * S), height: f((LEN - 4) * S),
+                 fill: col, opacity: T <= 0.05 ? 0.5 : 0.9 }, gTop);
+    var gBot = el("g", {}, distal);
+    el("rect", { x: f(x0 * S), y: f(4 * S), width: f(w * S), height: f((LEN - 8) * S), fill: col, opacity: T <= 0.05 ? 0.5 : 0.9 }, gBot);
+    // 箭头：绕向
+    var ay = dir > 0 ? -LEN * S + 26 : -LEN * S + 12, ax = CX + z * S;
+    el("path", { d: dir > 0 ? "M" + f(ax) + " " + f(CY + ay) + "v22m-5 -7l5 7l5 -7"
+                            : "M" + f(ax) + " " + f(CY + ay + 22) + "v-22m-5 7l5 -7l5 7",
+                 fill: "none", stroke: "#fbfcfc", "stroke-width": 1.8 }, gTop);
+    el("text", { x: f(ax), y: f(CY - (LEN - 4) * S - 7), "font-size": 12, fill: T <= 0.05 ? "#e0492b" : "#0e7c86",
+                 "text-anchor": "middle", class: "halo" }, gTop).textContent = T <= 0.05 ? "松弛" : T.toFixed(1) + " N";
+  }
+
+  function render() {
+    var M = parseFloat(ui.M.value);
+    ui.Mo.textContent = M.toFixed(2) + " N·m";
+    var K = crossed ? KCROSS : KPAR;
+    var gamma = M / K;
+    var dl = ZB * gamma, dT = EAR * dl;
+
+    clear(bands);
+    while (distal.children.length > 2) distal.removeChild(distal.lastChild);
+    var Tl, Tr, Tc;
+    if (!crossed) {
+      Tl = T0 + dT; Tr = T0 - dT; Tc = null;
+      band(ZB, 4, 1, Tl); band(-ZB, 4, 1, Tr);
+    } else {
+      Tl = T0 + dT; Tr = T0 - dT; Tc = T0;
+      band(ZB, 2, -1, Tl); band(0, 4, 1, Tc); band(-ZB, 2, -1, Tr);
+    }
+    distal.setAttribute("transform", "translate(" + f(CX) + "," + f(CY) + ") rotate(" + f(gamma * MAG * 180 / Math.PI) + ")");
+    document.getElementById("c-hint").textContent = crossed
+      ? "三交叉：中间正向、两侧半宽反向，扭矩由两侧束带抵消。"
+      : "并排同向：两侧张力不等 → 产生力偶 → 关节被拧歪。";
+
+    document.getElementById("c-g").textContent = (gamma * 180 / Math.PI).toFixed(2) + "°";
+    document.getElementById("c-tl").textContent = Tl.toFixed(1) + " N" + (Tl <= 0.05 ? "（松弛）" : "");
+    document.getElementById("c-tr").textContent = Tr.toFixed(1) + " N" + (Tr <= 0.05 ? "（松弛）" : "");
+    document.getElementById("c-tc").textContent = Tc === null ? "—" : Tc.toFixed(1) + " N";
+  }
+
+  ui.par.addEventListener("click", function () {
+    crossed = false;
+    ui.par.setAttribute("aria-pressed", "true"); ui.cross.setAttribute("aria-pressed", "false");
+    render();
+  });
+  ui.cross.addEventListener("click", function () {
+    crossed = true;
+    ui.par.setAttribute("aria-pressed", "false"); ui.cross.setAttribute("aria-pressed", "true");
+    render();
+  });
+  ui.M.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

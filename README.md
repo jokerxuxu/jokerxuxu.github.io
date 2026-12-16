@@ -101,6 +101,25 @@ $$
 $$
 ```
 
+需要流程图的页面，在 front matter 加 `mermaid: true`：
+
+```yaml
+---
+title: "某篇笔记"
+date: 2026-11-01
+mermaid: true
+---
+```
+
+正文用 Mermaid 短代码，图表会在浏览器端渲染，并跟随站点的浅色/深色主题：
+
+```markdown
+{{< mermaid >}}
+flowchart TD
+    A[观测] --> B[策略]
+{{< /mermaid >}}
+```
+
 ---
 
 ### 配色与配图
