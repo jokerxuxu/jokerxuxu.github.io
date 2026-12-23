@@ -5,6 +5,8 @@ summary: "从一条搜索轨迹读懂组内优势和 token 掩码，再回看我
 tags: ["强化学习", "Search-R1", "GRPO", "PyTRIO", "学习笔记"]
 categories: ["学习笔记"]
 series: ["Agentic RL Lab"]
+series_order: 6
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

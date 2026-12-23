@@ -160,6 +160,21 @@ cover:
 ![描述](/assets/your-image.png)
 ```
 
+### 系列文章
+
+同一系列的文章在 front matter 里加：
+
+```yaml
+series: ["Hello Robot"]
+series_order: 3
+ShowPostNavLinks: false
+```
+
+- `/posts` 会把同系列的文章收成一张系列卡片，和单篇文章一视同仁；点进去是该系列目录。
+- 系列目录按 `series_order` 排序，并在文章底部自动生成系列内上一篇 / 下一篇导航。
+- 系列首页的标题和简介放在 `content/series/<slug>/_index.zh.md`（英文对应 `_index.md`）。
+- 系列卡片的日期取该系列最新一篇文章的日期，所以新加文章后会自动更新。
+
 ---
 
 ## 5. 中英文双语

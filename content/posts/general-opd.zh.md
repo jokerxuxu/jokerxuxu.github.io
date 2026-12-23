@@ -5,6 +5,8 @@ summary: "从单步试跑理解教师打分和目标对齐。"
 tags: ["强化学习", "知识蒸馏", "on-policy distillation", "PyTRIO", "SwanLab", "学习笔记"]
 categories: ["学习笔记"]
 series: ["Agentic RL Lab"]
+series_order: 4
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

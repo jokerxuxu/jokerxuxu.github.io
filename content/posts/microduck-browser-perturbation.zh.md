@@ -5,6 +5,8 @@ summary: "把 Walk 策略和 MuJoCo 一起搬进浏览器，再用鼠标给行�
 tags: ["强化学习", "MuJoCo", "mjswan", "ONNX", "物理仿真", "学习笔记"]
 categories: ["学习笔记"]
 series: ["MicroDuck 学习笔记"]
+series_order: 2
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 mermaid: true

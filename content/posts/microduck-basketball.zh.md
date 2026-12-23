@@ -5,6 +5,8 @@ summary: "从篮球建模、61 维观测与 14 维动作，到 b11 检查点续�
 tags: ["强化学习", "MuJoCo", "mjlab", "PPO", "LSTM", "ONNX", "学习笔记"]
 categories: ["学习笔记"]
 series: ["MicroDuck 学习笔记"]
+series_order: 1
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 mermaid: true

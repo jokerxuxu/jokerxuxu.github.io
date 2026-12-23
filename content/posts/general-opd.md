@@ -5,6 +5,8 @@ summary: "Teacher scoring and shifted targets in a single update."
 tags: ["reinforcement-learning", "knowledge-distillation", "on-policy-distillation", "PyTRIO", "SwanLab", "study-notes"]
 categories: ["Study Notes"]
 series: ["Agentic RL Lab"]
+series_order: 4
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

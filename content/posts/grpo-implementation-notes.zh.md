@@ -5,6 +5,8 @@ summary: "从 GSM8K 的评分规则读到逐 token 的策略梯度，再回到�
 tags: ["强化学习", "GRPO", "PyTRIO", "实现", "组队学习"]
 categories: ["学习笔记"]
 series: ["Agentic RL Lab"]
+series_order: 2
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

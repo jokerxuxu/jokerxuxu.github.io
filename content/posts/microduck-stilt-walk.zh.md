@@ -5,6 +5,8 @@ summary: "把 2 cm 平台换成 2 m 高跷，61→14 的接口没变，支撑范
 tags: ["强化学习", "MuJoCo", "PPO", "形态课程", "高跷", "学习笔记"]
 categories: ["学习笔记"]
 series: ["MicroDuck 学习笔记"]
+series_order: 3
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 mermaid: true

@@ -5,6 +5,8 @@ summary: "在 PyTRIO 上跑通第一次 LLM 强化学习，并用控制系统的
 tags: ["强化学习", "GRPO", "PyTRIO", "LLM", "组队学习"]
 categories: ["学习笔记"]
 series: ["Agentic RL Lab"]
+series_order: 1
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

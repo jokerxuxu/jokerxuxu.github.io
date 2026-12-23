@@ -1,0 +1,9 @@
+[INFO] [1798033840.661424823] [chapter10_2_nav2_goal_client]: 剩余距离：0.12 m，恢复次数：0
+[INFO] [1798033841.171380890] [chapter10_2_nav2_goal_client]: 剩余距离：0.12 m，恢复次数：0
+[INFO] [1798033841.401447915] [chapter10_2_nav2_goal_client]: 导航结束，action 状态码：4
+[bt_navigator-7] [INFO] [1798033841.400839878] [bt_navigator]: Goal succeeded
+[pick_red_moveit-1] [INFO] [1798033691.596654526] [chapter11_local_replanner]: 回到 HOME: RRTConnectkConfigDefault 规划成功，共 24 个轨迹点
+[pick_red_moveit-1] [INFO] [1798033694.249948879] [chapter11_local_replanner]: 绕过阻挡物到预抓取位姿: RRTConnectkConfigDefault 规划成功，共 139 个轨迹点
+[pick_red_moveit-1] [INFO] [1798033708.594655418] [chapter11_local_replanner]: 按已知物块位姿运动到抓取点: RRTConnectkConfigDefault 规划成功，共 13 个轨迹点
+[pick_red_moveit-1] [INFO] [1798033712.393865648] [chapter11_local_replanner]: 夹持后抬升: RRTConnectkConfigDefault 规划成功，共 16 个轨迹点
+[pick_red_moveit-1] [INFO] [1798033714.717679800] [chapter11_pick_red_moveit]: 红色物体抓取完成，规划轨迹已避开黄色阻挡物

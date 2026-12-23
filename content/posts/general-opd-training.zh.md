@@ -5,6 +5,8 @@ summary: "从 160 条回答解读训练指标与长度上限。"
 tags: ["强化学习", "知识蒸馏", "on-policy distillation", "PyTRIO", "SwanLab", "学习笔记"]
 categories: ["学习笔记"]
 series: ["Agentic RL Lab"]
+series_order: 5
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

@@ -1,0 +1,64 @@
+{{- define "main" }}
+
+{{- /* Series directory page: series -> articles, ordered by series_order. */ -}}
+<header class="page-header">
+  {{- partial "breadcrumbs.html" . }}
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}
+  <div class="post-description">{{ . }}</div>
+  {{- end }}
+</header>
+
+{{- if .Content }}
+{{- $content := .Content }}
+<div class="post-content md-content series-intro">
+  {{- if not (.Param "disableAnchoredHeadings") }}
+  {{- partial "anchored_headings.html" $content -}}
+  {{- else }}{{ $content }}{{ end }}
+</div>
+{{- end }}
+
+{{- $posts := sort .Pages "Params.series_order" "asc" }}
+{{- $zh := eq .Site.Language.Lang "zh" }}
+{{- with $posts }}
+<div class="series-directory">
+  <div class="series-directory-head">
+    <span class="series-directory-title">{{ if $zh }}系列目录{{ else }}Series index{{ end }}</span>
+    <span class="series-directory-count">{{ if $zh }}共 {{ len $posts }} 篇{{ else }}{{ len $posts }} posts{{ end }}</span>
+    {{- with site.GetPage "/posts" }}
+    <a class="series-directory-back" href="{{ .RelPermalink }}">{{ if $zh }}返回博客{{ else }}Back to blog{{ end }}</a>
+    {{- end }}
+  </div>
+
+  {{- range $posts }}
+  <article class="post-entry series-entry">
+    <header class="entry-header">
+      {{- with .Params.series_order }}
+      <span class="series-order" aria-hidden="true">{{ printf "%02d" . }}</span>
+      {{- end }}
+      <h2 class="entry-hint-parent">
+        {{- .Title }}
+        {{- if .Draft }}
+        <span class="entry-hint" title="Draft">Draft</span>
+        {{- end }}
+      </h2>
+    </header>
+    {{- if (ne (.Param "hideSummary") true) }}
+    <div class="entry-content">
+      <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}...{{ end }}</p>
+    </div>
+    {{- end }}
+    {{- if not (.Param "hideMeta") }}
+    <footer class="entry-footer">
+      {{- partial "post_meta.html" . -}}
+    </footer>
+    {{- end }}
+    <a class="entry-link" aria-label="series link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
+  </article>
+  {{- end }}
+</div>
+{{- else }}
+  <p class="series-empty">{{ if $zh }}这个系列的笔记还在整理中。{{ else }}This series is still being assembled.{{ end }}</p>
+{{- end }}
+
+{{- end }}{{/* end main */ -}}

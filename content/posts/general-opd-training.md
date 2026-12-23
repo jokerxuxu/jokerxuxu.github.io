@@ -5,6 +5,8 @@ summary: "What KL and the length cap show across 160 completions."
 tags: ["reinforcement-learning", "knowledge-distillation", "on-policy-distillation", "PyTRIO", "SwanLab", "study-notes"]
 categories: ["Study Notes"]
 series: ["Agentic RL Lab"]
+series_order: 5
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

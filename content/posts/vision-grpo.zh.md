@@ -5,6 +5,8 @@ summary: "沿着一张 GeoQA 几何图读懂多模态输入，再用一次中断
 tags: ["强化学习", "GRPO", "多模态", "PyTRIO", "组队学习"]
 categories: ["学习笔记"]
 series: ["Agentic RL Lab"]
+series_order: 3
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

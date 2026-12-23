@@ -1,0 +1,46 @@
+{{- /* Series navigation after the post body: series index + prev/next in reading order. */ -}}
+{{- $page := . }}
+{{- with $page.GetTerms "series" }}
+  {{- range . }}
+    {{- $term := . }}
+    {{- $pages := sort .Pages "Params.series_order" "asc" }}
+    {{- $total := len $pages }}
+    {{- $idx := 0 }}
+    {{- $prev := false }}
+    {{- $next := false }}
+    {{- range $i, $p := $pages }}
+      {{- if eq $p.RelPermalink $page.RelPermalink }}
+        {{- $idx = add $i 1 }}
+        {{- if gt $i 0 }}{{ $prev = index $pages (sub $i 1) }}{{ end }}
+        {{- if lt (add $i 1) $total }}{{ $next = index $pages (add $i 1) }}{{ end }}
+      {{- end }}
+    {{- end }}
+    {{- $zh := eq $page.Site.Language.Lang "zh" }}
+    <section class="series-nav" aria-label="{{ if $zh }}系列导航{{ else }}Series navigation{{ end }}">
+      <div class="series-nav-head">
+        <a class="series-nav-title" href="{{ $term.RelPermalink }}">
+          {{- if $zh }}系列{{ else }}Series{{ end }} · {{ $term.LinkTitle }}
+        </a>
+        <span class="series-nav-meta">
+          {{- if $zh }}本篇 {{ $idx }} / {{ $total }}{{ else }}Part {{ $idx }} of {{ $total }}{{ end -}}
+        </span>
+      </div>
+      {{- if or $prev $next }}
+      <div class="series-nav-links">
+        {{- with $prev }}
+        <a class="series-nav-prev" href="{{ .RelPermalink }}">
+          <span>{{ if $zh }}上一篇{{ else }}Previous{{ end }}</span>
+          {{ .Title }}
+        </a>
+        {{- end }}
+        {{- with $next }}
+        <a class="series-nav-next" href="{{ .RelPermalink }}">
+          <span>{{ if $zh }}下一篇{{ else }}Next{{ end }}</span>
+          {{ .Title }}
+        </a>
+        {{- end }}
+      </div>
+      {{- end }}
+    </section>
+  {{- end }}
+{{- end }}

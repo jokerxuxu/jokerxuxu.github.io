@@ -1,0 +1,154 @@
+{{- define "main" }}
+
+{{- if not .IsHome | and .Title }}
+<header class="page-header">
+  {{- partial "breadcrumbs.html" . }}
+  <h1>
+    {{ .Title }}
+    {{- if and (or (eq .Kind `term`) (eq .Kind `section`)) (.Param "ShowRssButtonInSectionTermList") }}
+    {{- with .OutputFormats.Get "rss" }}
+    <a href="{{ .RelPermalink }}" title="RSS" aria-label="RSS">
+      <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M4 11a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="2" fill="none"/>
+        <path d="M4 4a16 16 0 0 1 16 16" stroke="currentColor" stroke-width="2" fill="none"/>
+        <circle cx="5" cy="19" r="1.5" />
+      </svg>
+    </a>
+    {{- end }}
+    {{- end }}
+  </h1>
+  {{- if .Description }}
+  <div class="post-description">
+    {{ .Description | markdownify }}
+  </div>
+  {{- end }}
+</header>
+{{- end }}
+
+{{- if .Content }}
+<div class="post-content md-content">
+  {{- if not (.Param "disableAnchoredHeadings") }}
+  {{- partial "anchored_headings.html" .Content -}}
+  {{- else }}{{ .Content }}{{ end }}
+</div>
+{{- end }}
+
+{{- /* Build one entry per standalone post and one entry per series. */ -}}
+{{- $regular := .RegularPages }}
+{{- $items := slice }}
+
+{{- range $regular }}
+  {{- if not .Params.series }}
+    {{- $items = $items | append (dict "kind" "page" "date" .Date "page" .) }}
+  {{- end }}
+{{- end }}
+
+{{- $seriesMap := dict }}
+{{- range $regular }}
+  {{- range .GetTerms "series" }}
+    {{- $seriesMap = merge $seriesMap (dict .RelPermalink .) }}
+  {{- end }}
+{{- end }}
+{{- range $url, $term := $seriesMap }}
+  {{- $pages := sort $term.Pages "Date" "desc" }}
+  {{- with index $pages 0 }}
+    {{- $items = $items | append (dict "kind" "series" "date" .Date "page" $term "count" (len $pages)) }}
+  {{- end }}
+{{- end }}
+
+{{- $zh := eq .Site.Language.Lang "zh" }}
+{{- $items = sort $items "date" "desc" }}
+
+{{- /* Paginate a page collection, preserving the merged order above. */ -}}
+{{- $pages := slice }}
+{{- range $items }}
+  {{- $pages = $pages | append .page }}
+{{- end }}
+{{- $paginator := .Paginate $pages }}
+
+{{- range $paginator.Pages }}
+  {{- if eq .Kind "term" }}
+    {{- $term := . }}
+    {{- $latest := index (sort .Pages "Date" "desc") 0 }}
+    <article class="post-entry series-folder">
+      <header class="entry-header">
+        <span class="series-badge">{{ if $zh }}系列 · {{ len .Pages }} 篇{{ else }}Series · {{ len .Pages }} posts{{ end }}</span>
+        <h2 class="entry-hint-parent">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true" class="series-folder-icon">
+            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+          {{ .Title }}
+        </h2>
+      </header>
+      <div class="entry-content">
+        {{- if .Description }}
+        <p>{{ .Description }}</p>
+        {{- else }}
+        <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}...{{ end }}</p>
+        {{- end }}
+      </div>
+      <footer class="entry-footer">
+        <span class="series-meta">
+          {{ if $zh }}最近更新{{ else }}Updated{{ end }} {{ $latest.Date.Format (default "2006-01-02" site.Params.DateFormat) }}
+        </span>
+      </footer>
+      <a class="entry-link" aria-label="series link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
+    </article>
+  {{- else }}
+    {{- $page := . }}
+    {{- $isHidden := ($page.Param "cover.hiddenInList") | default ($page.Param "cover.hidden") | default false }}
+    <article class="post-entry">
+      {{- partial "cover.html" (dict "cxt" $page "IsSingle" false "isHidden" $isHidden) }}
+      <header class="entry-header">
+        <h2 class="entry-hint-parent">
+          {{- $page.Title }}
+          {{- if $page.Draft }}
+          <span class="entry-hint" title="Draft">
+            <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" fill="currentColor">
+              <path d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
+            </svg>
+          </span>
+          {{- end }}
+        </h2>
+      </header>
+      {{- if (ne ($page.Param "hideSummary") true) }}
+      <div class="entry-content">
+        <p>{{ $page.Summary | plainify | htmlUnescape }}{{ if $page.Truncated }}...{{ end }}</p>
+      </div>
+      {{- end }}
+      {{- if not ($page.Param "hideMeta") }}
+      <footer class="entry-footer">
+        {{- partial "post_meta.html" $page -}}
+      </footer>
+      {{- end }}
+      <a class="entry-link" aria-label="post link to {{ $page.Title | plainify }}" href="{{ $page.Permalink }}"></a>
+    </article>
+  {{- end }}
+{{- end }}
+
+{{- if gt $paginator.TotalPages 1 }}
+<footer class="page-footer">
+  <nav class="pagination">
+    {{- if $paginator.HasPrev }}
+    <a class="prev" href="{{ $paginator.Prev.URL | absURL }}">
+      «&nbsp;{{ i18n "prev_page" }}&nbsp;
+      {{- if (.Param "ShowPageNums") }}
+      {{- sub $paginator.PageNumber 1 }}/{{ $paginator.TotalPages }}
+      {{- end }}
+    </a>
+    {{- end }}
+    {{- if $paginator.HasNext }}
+    <a class="next" href="{{ $paginator.Next.URL | absURL }}">
+      {{- i18n "next_page" }}&nbsp;
+      {{- if (.Param "ShowPageNums") }}
+      {{- add 1 $paginator.PageNumber }}/{{ $paginator.TotalPages }}
+      {{- end }}&nbsp;»
+    </a>
+    {{- end }}
+  </nav>
+</footer>
+{{- end }}
+
+{{- end }}{{/* end main */ -}}

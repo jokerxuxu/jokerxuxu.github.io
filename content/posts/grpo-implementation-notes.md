@@ -5,6 +5,8 @@ summary: "From the GSM8K scoring rule down to the per-token policy gradient, and
 tags: ["reinforcement-learning", "GRPO", "PyTRIO", "implementation", "study-notes"]
 categories: ["Study Notes"]
 series: ["Agentic RL Lab"]
+series_order: 2
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

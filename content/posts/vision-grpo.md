@@ -5,6 +5,8 @@ summary: "How a GeoQA figure enters the policy, and what a 100-step run actually
 tags: ["reinforcement-learning", "GRPO", "multimodal", "PyTRIO", "study-notes"]
 categories: ["Study Notes"]
 series: ["Agentic RL Lab"]
+series_order: 3
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

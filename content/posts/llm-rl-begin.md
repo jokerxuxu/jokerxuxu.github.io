@@ -5,6 +5,8 @@ summary: "A first LLM RL run on PyTRIO, and GRPO told in robot-RL vocabulary: wh
 tags: ["reinforcement-learning", "GRPO", "PyTRIO", "LLM", "study-notes"]
 categories: ["Study Notes"]
 series: ["Agentic RL Lab"]
+series_order: 1
+ShowPostNavLinks: false
 math: true
 ShowToc: true
 ---

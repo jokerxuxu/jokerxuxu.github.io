@@ -459,3 +459,190 @@ details.toc a:hover {
     padding-left: 0.55rem;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Series directories and series navigation
+   --------------------------------------------------------------------------- */
+
+/* /posts: a series is one folder-level entry next to standalone posts. */
+.series-folder {
+  border-style: dashed;
+}
+
+.series-folder::before {
+  opacity: 0.55;
+}
+
+.series-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-bottom: 0.45rem;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.series-folder .entry-header h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.series-folder-icon {
+  flex: 0 0 auto;
+  margin-top: 0.28rem;
+  color: var(--accent);
+}
+
+.series-meta {
+  color: var(--secondary);
+}
+
+/* Series index page: ordered article cards with their series_order badge. */
+.series-directory {
+  margin-top: 1.5rem;
+}
+
+.series-directory-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+.series-directory-title {
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.series-directory-back {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.series-directory-back:hover {
+  text-decoration: underline;
+}
+
+.series-entry .entry-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.series-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-top: 0.1rem;
+  border: 1px solid var(--accent-line);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.series-intro {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Article footer: prev/next within the series, plus the series index link. */
+.series-nav {
+  margin: 2rem 0 1.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--entry);
+  box-shadow: var(--shadow-sm);
+}
+
+.series-nav-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.series-nav-title {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.series-nav-title:hover {
+  text-decoration: underline;
+}
+
+.series-nav-meta {
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+.series-nav-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.series-nav-prev,
+.series-nav-next {
+  display: block;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--primary);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.series-nav-prev:hover,
+.series-nav-next:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.series-nav-prev span,
+.series-nav-next span {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--secondary);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.series-nav-next {
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .series-nav-links {
+    grid-template-columns: 1fr;
+  }
+
+  .series-nav-next {
+    text-align: left;
+  }
+}
